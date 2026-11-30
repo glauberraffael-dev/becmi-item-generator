@@ -1,0 +1,17 @@
+﻿<form class="becmi-gen">
+  <div class="grid">
+    <label>{{localize "BECMI_IG.category"}}
+      <select name="category">
+        {{#each categories}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </label>
+    <label>{{localize "BECMI_IG.count"}}<input type="number" name="count" min="1" max="20" value="{{count}}"></label>
+  </div>
+  <div class="actions">
+    <button type="button" data-action="generate"><i class="fas fa-dice"></i> {{localize "BECMI_IG.generate"}}</button>
+    <button type="button" data-action="post"><i class="fas fa-comment"></i> {{localize "BECMI_IG.toChat"}}</button>
+    <button type="button" data-action="create"><i class="fas fa-plus"></i> {{localize "BECMI_IG.createItem"}}</button>
+  </div>
+  <label>{{localize "BECMI_IG.result"}}</label>
+  <div class="result">{{#if text}}{{text}}{{else}}{{localize "BECMI_IG.any"}}...{{/if}}</div>
+</form>
