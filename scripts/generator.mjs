@@ -1,4 +1,4 @@
-﻿import { rollMagicItem, MAGIC_ITEM_CATEGORIES } from "./rc-treasure.mjs";
+import { rollMagicItem, MAGIC_ITEM_CATEGORIES } from "./rc-treasure.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 

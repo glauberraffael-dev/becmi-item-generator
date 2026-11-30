@@ -1,4 +1,4 @@
-﻿import { registerItemGenerator } from "./generator.mjs";
+import { registerItemGenerator } from "./generator.mjs";
 
 Hooks.once("init", () => {
   registerItemGenerator();

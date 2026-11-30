@@ -1,4 +1,4 @@
-﻿# becmi-item-generator
+# becmi-item-generator
 
 Foundry VTT module for the BECMI (Rules Cyclopedia) system.
 
