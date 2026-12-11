@@ -8,5 +8,8 @@
   "BECMI_IG.count": "Count",
   "BECMI_IG.result": "Result",
   "BECMI_IG.created": "Created item: {name}.",
-  "BECMI_IG.noMechanics": "Created without compendium mechanics (check manually): {names}."
+  "BECMI_IG.noMechanics": "Created without compendium mechanics (check manually): {names}.",
+  "BECMI_IG.requires": "BECMI Item Generator requires the BECMI system {version} or newer (found {current}).",
+  "BECMI_IG.settings.whisperGm": "Whisper chat cards to the GM",
+  "BECMI_IG.settings.whisperGmHint": "When enabled, posted items are only visible to the GM."
 }

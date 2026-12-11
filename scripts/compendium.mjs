@@ -43,7 +43,8 @@ export function nameCandidates(result) {
       break;
     }
     case "scrolls":
-      push(`Scroll of ${bare}`);
+      if (/^scroll of /i.test(bare)) push(bare);
+      else push(`Scroll of ${bare}`);
       push(`Scroll of ${item}`);
       break;
     case "rings":

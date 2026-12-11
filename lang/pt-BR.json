@@ -1,0 +1,15 @@
+{
+  "BECMI_IG.title": "Gerador de Itens BECMI",
+  "BECMI_IG.generate": "Gerar",
+  "BECMI_IG.toChat": "Postar no Chat",
+  "BECMI_IG.createItem": "Criar Item",
+  "BECMI_IG.category": "Categoria",
+  "BECMI_IG.any": "Qualquer",
+  "BECMI_IG.count": "Quantidade",
+  "BECMI_IG.result": "Resultado",
+  "BECMI_IG.created": "Item criado: {name}.",
+  "BECMI_IG.noMechanics": "Criado sem mecânicas do compêndio (confira manualmente): {names}.",
+  "BECMI_IG.requires": "O Gerador de Itens BECMI exige o sistema BECMI {version} ou superior (encontrado {current}).",
+  "BECMI_IG.settings.whisperGm": "Sussurrar cards para o GM",
+  "BECMI_IG.settings.whisperGmHint": "Quando ativo, os itens postados só são visíveis para o GM."
+}
