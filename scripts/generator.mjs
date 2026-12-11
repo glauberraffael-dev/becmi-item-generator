@@ -1,6 +1,6 @@
 ﻿import { rollMagicItem, MAGIC_ITEM_CATEGORIES } from "./rc-treasure.mjs";
 import { findCompendiumItem, copyCompendiumItem } from "./compendium.mjs";
-import { parseBonus, weaponProfile, armorAc } from "./item-data.mjs";
+import { parseBonus, weaponProfile, armorBaseAc } from "./item-data.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -31,7 +31,7 @@ function fallbackData(result) {
     const armorType = result?.details?.armor ?? "";
     return {
       name, type: "armor",
-      system: { ...common, description, ac: armorAc(armorType, bonus), armorType, cost: "", weight: 0 }
+      system: { ...common, description, ac: armorBaseAc(armorType), acBonus: bonus, armorType, cost: "", weight: 0 }
     };
   }
   if (WEAPON_KEYS.includes(result?.key)) {

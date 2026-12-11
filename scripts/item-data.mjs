@@ -55,17 +55,18 @@ export function weaponProfile(name) {
 }
 
 /**
- * Base AC for a magic armor roll. Combined suits ("Chain and shield") add the
- * shield's -1 on top of the body armor; a lone shield is only the -1.
+ * Base AC for a magic armor roll, matching the BECMI data model: `ac` holds the
+ * base armor AC and `acBonus` holds the magic bonus. Combined suits
+ * ("Chain & shield") add the shield's -1 on top of the body armor.
  */
-export function armorAc(armorName, bonus = 0) {
+export function armorBaseAc(armorName) {
   const value = String(armorName ?? "").toLowerCase().replace(/\s*&\s*/g, " and ").trim();
   const soleShield = /^shields?$/.test(value);
   const shielded = soleShield || /\bshield\b/.test(value);
   const body = value.replace(/\s*(and|with)\s*(a\s+)?shield\b/, "").trim();
   const key = Object.keys(ARMOR_AC).find((name) => body.startsWith(name.split(" ")[0])) ?? "chain mail";
   const base = soleShield ? 0 : ARMOR_AC[key];
-  return base + (shielded ? -1 : 0) - Math.max(0, Number(bonus) || 0);
+  return base + (shielded ? -1 : 0);
 }
 
 export function isMissileProfile(profile) {
