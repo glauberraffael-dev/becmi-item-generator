@@ -155,7 +155,11 @@ class BecmiItemGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #create(){
     if (!this._state.results.length) await this.constructor.#generate.call(this);
-    await createItemsFromResults(this._state.results);
+    const created = await createItemsFromResults(this._state.results);
+    if (created.length) {
+      this._state.text += `\n${localize("created", { name: created.map(d => d.name).join(", ") })}`;
+      this.render({ force: true });
+    }
   }
 }
 
