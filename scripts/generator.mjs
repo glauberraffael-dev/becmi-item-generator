@@ -1,8 +1,55 @@
 ﻿import { rollMagicItem, MAGIC_ITEM_CATEGORIES } from "./rc-treasure.mjs";
+import { findCompendiumItem, copyCompendiumItem } from "./compendium.mjs";
+import { parseBonus, weaponProfile, armorAc } from "./item-data.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 function esc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+const WEAPON_KEYS = ["swords", "miscWeapons", "missiles"];
+
+function detailText(result) {
+  const details = result?.details ?? {};
+  return [details.special, details.possibleTalent ? `Talent: ${details.possibleTalent}` : ""]
+    .filter(Boolean).join(" | ");
+}
+
+function describeRoll(result) {
+  const detail = detailText(result);
+  return `${result?.name ?? ""} - ${result?.item ?? ""}${detail ? ` (${detail})` : ""}`;
+}
+
+/** Document data used when the compendium has no matching entry. */
+function fallbackData(result) {
+  const name = result?.item ?? "Magic item";
+  const bonus = parseBonus(name);
+  const detail = detailText(result);
+  const description = `<p><strong>${esc(result?.name ?? "")}</strong>: ${esc(name)}</p>${detail ? `<p>${esc(detail)}</p>` : ""}`;
+  const common = { source: "Rules Cyclopedia", notes: "Generated" };
+
+  if (result?.key === "armor") {
+    const armorType = result?.details?.armor ?? "";
+    return {
+      name, type: "armor",
+      system: { ...common, description, ac: armorAc(armorType, bonus), armorType, cost: "", weight: 0 }
+    };
+  }
+  if (WEAPON_KEYS.includes(result?.key)) {
+    const profile = weaponProfile(name);
+    return {
+      name, type: "weapon",
+      system: {
+        ...common, description, damage: profile.damage, damageBonus: 0, attackBonus: 0,
+        magicBonus: bonus, hands: profile.hands, weaponType: profile.weaponType,
+        range: profile.range, rate: profile.rate, cost: "", weight: 0
+      }
+    };
+  }
+  return {
+    name, type: "treasure",
+    system: { ...common, description, treasureType: result?.name ?? "", value: 0 }
+  };
+}
 
 class BecmiItemGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -39,44 +86,41 @@ class BecmiItemGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #generate(){
     const count = Math.max(1, Math.min(20, Number(this._state.count)||1));
     this._state.results = Array.from({length: count}, () => rollMagicItem({ category: this._state.category || undefined }));
-    this._state.text = this._state.results.map((r,i)=>`${i+1}. [${r?.name}] ${r?.item}${r?.details?.special ? ` â€” ${r.details.special}` : ""}${r?.details?.possibleTalent ? ` (Talent: ${r.details.possibleTalent})` : ""}`).join("\n");
-    this.render();
+    this._state.text = this._state.results.map((r,i)=>`${i+1}. ${describeRoll(r)}`).join("\n");
+    this.render({ force: true });
   }
 
   static async #post(){
     if (!this._state.results.length) await this.constructor.#generate.call(this);
-    const content = `<div class="becmi-gen-card"><h3>${esc(game.i18n.localize("BECMI_IG.title"))}</h3>${this._state.results.map(r=>`<p><strong>${esc(r?.name||"")}</strong>: ${esc(r?.item||"")}${r?.details?.possibleTalent?` <em>(${esc(r.details.possibleTalent)})</em>`:""}</p>`).join("")}</div>`;
+    const content = `<div class="becmi-gen-card"><h3>${esc(game.i18n.localize("BECMI_IG.title"))}</h3>${this._state.results.map(r=>`<p><strong>${esc(r?.name||"")}</strong>: ${esc(r?.item||"")}${detailText(r)?` <em>(${esc(detailText(r))})</em>`:""}</p>`).join("")}</div>`;
     await ChatMessage.create({ content, speaker: ChatMessage.getSpeaker() });
   }
 
   static async #create(){
     if (!this._state.results.length) await this.constructor.#generate.call(this);
     const created = [];
-    for (const r of this._state.results) {
-      if (!r) continue;
-      const name = r.item;
-      const type = ["swords","miscWeapons","missiles"].includes(r.key) ? "weapon" : (r.key === "armor" ? "armor" : (r.key === "potions" || r.key === "scrolls" || r.key === "wands" || r.key === "rings" || r.key === "miscellaneous" ? "treasure" : "equipment"));
-      const data = {
-        name,
-        type,
-        system: {
-          description: `<p>${esc(r.name)}: ${esc(r.item)}</p>${r.details?.possibleTalent ? `<p>Talent: ${esc(r.details.possibleTalent)}</p>` : ""}`,
-          source: "Rules Cyclopedia",
-          notes: "Generated"
-        }
-      };
-      if (type === "treasure") { data.system.treasureType = r.name; data.system.value = 0; }
-      if (type === "weapon") { data.system.damage = "1d6"; data.system.cost = ""; data.system.weight = 0; }
-      if (type === "armor") { data.system.ac = 0; data.system.cost = ""; data.system.weight = 0; }
-      const doc = await Item.create(data);
+    const fallback = [];
+    for (const result of this._state.results) {
+      if (!result) continue;
+      let doc = null;
+      const hit = await findCompendiumItem(result);
+      if (hit) doc = await copyCompendiumItem(hit);
+      if (!doc) {
+        doc = await Item.create(fallbackData(result));
+        if (doc) fallback.push(doc.name);
+      }
       if (doc) created.push(doc);
     }
-    ui.notifications.info(game.i18n.format("BECMI_IG.created", { name: created.map(d=>d.name).join(", ") || "â€”" }));
+    if (created.length) {
+      ui.notifications.info(game.i18n.format("BECMI_IG.created", { name: created.map(d=>d.name).join(", ") }));
+    }
+    if (fallback.length) {
+      ui.notifications.warn(game.i18n.format("BECMI_IG.noMechanics", { names: fallback.join(", ") }));
+    }
   }
 }
 
 export function registerItemGenerator() {
   game.becmiGenerators ??= {};
-  game.becmiGenerators.item = { open: () => new BecmiItemGeneratorApp().render(true), roll: rollMagicItem };
+  game.becmiGenerators.item = { open: () => new BecmiItemGeneratorApp().render({ force: true }), roll: rollMagicItem };
 }
-

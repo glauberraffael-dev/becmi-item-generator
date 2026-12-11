@@ -1,5 +1,5 @@
 {
-    "download":  "https://github.com/glauberraffael-dev/becmi-item-generator/releases/download/v0.1.2/becmi-item-generator.zip",
+    "download":  "https://github.com/glauberraffael-dev/becmi-item-generator/releases/download/v0.1.3/becmi-item-generator.zip",
     "id":  "becmi-item-generator",
     "manifest":  "https://raw.githubusercontent.com/glauberraffael-dev/becmi-item-generator/main/module.json",
     "license":  "MIT",
@@ -9,7 +9,7 @@
     "title":  "BECMI Item Generator",
     "url":  "https://github.com/glauberraffael-dev/becmi-item-generator",
     "description":  "Random magic item generator for the BECMI Rules Cyclopedia. Rolls the RC magic item tables and can create item documents.",
-    "version":  "0.1.2",
+    "version":  "0.1.3",
     "authors":  [
                     {
                         "name":  "Local conversion"
@@ -19,7 +19,7 @@
                           "systems":  [
                                           {
                                               "compatibility":  {
-                                                                    "minimum":  "0.1.0"
+                                                                    "minimum":  "0.1.54"
                                                                 },
                                               "id":  "becmi",
                                               "type":  "system"

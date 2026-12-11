@@ -7,5 +7,6 @@
   "BECMI_IG.any": "Any",
   "BECMI_IG.count": "Count",
   "BECMI_IG.result": "Result",
-  "BECMI_IG.created": "Created item: {name}."
+  "BECMI_IG.created": "Created item: {name}.",
+  "BECMI_IG.noMechanics": "Created without compendium mechanics (check manually): {names}."
 }
